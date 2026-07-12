@@ -1,0 +1,184 @@
+import numpy as np
+import matplotlib.pyplot as plt
+from matplotlib.animation import FuncAnimation
+from mpl_toolkits.mplot3d import Axes3D
+
+# =============================================================================
+# Theory Name: Cosmic Dynamo, Perpetual Eclipse & Dimensional Sliding
+# Author:      Mohamed Talal Kadri (محمد طلال قادري)
+# Framework:   Advanced Relativistic Hydrodynamics & Spacetime Metric Modulator
+# Version:     2.0.0 (Production & Academic Grade)
+# =============================================================================
+
+class SpacetimeManifold:
+    """
+    Represents the mathematical structure of the compactified cosmic manifold.
+    Calculates the metric components, boundary conditions, and geometric shapes.
+    """
+    def __init__(self, major_radius=2.0, minor_radius_base=0.5, pulsation_strength=0.20):
+        self.R = major_radius
+        self.r0 = minor_radius_base
+        self.epsilon = pulsation_strength
+        self.omega = 0.06 # Angular frequency of cosmic expansion pulsation
+        
+    def get_dynamic_minor_radius(self, frame):
+        """Computes the temporal breathing/pulsation of the spatial metric."""
+        return self.r0 * (1.0 + self.epsilon * np.sin(frame * self.omega))
+
+    def generate_mesh_grid(self, frame, resolution=50):
+        """Generates 3D Cartesian coordinates for the pulsating Torus matrix."""
+        current_r = self.get_dynamic_minor_radius(frame)
+        theta, phi = np.meshgrid(np.linspace(0, 2 * np.pi, resolution), 
+                                 np.linspace(0, 2 * np.pi, resolution))
+        
+        X = (self.R + current_r * np.cos(phi)) * np.cos(theta)
+        Y = (self.R + current_r * np.cos(phi)) * np.sin(theta)
+        Z = current_r * np.sin(phi)
+        return X, Y, Z
+
+
+class RelativisticEngine:
+    """
+    The numerical engine calculating Gaussian Curvature and solving the
+    differential geodesic equations for particles trapped near the boundary.
+    """
+    def __init__(self, num_particles=80, major_radius=2.0):
+        self.num_particles = num_particles
+        self.R = major_radius
+        self.half = num_particles // 2
+        
+        # Initialize Phase Space Coordinates (Angles)
+        self.theta = np.random.uniform(0, 2 * np.pi, num_particles)
+        self.phi = np.random.uniform(0, 2 * np.pi, num_particles)
+        
+        # Initialize Geodesic Angular Velocities
+        self.v_theta = np.random.uniform(0.01, 0.03, num_particles)
+        self.v_phi = np.random.uniform(0.02, 0.05, num_particles)
+
+    def calculate_gaussian_curvature(self, current_r):
+        """Computes K = cos(phi) / [r * (R + r * cos(phi))] with regularization."""
+        cos_phi = np.cos(self.phi)
+        den = current_r * (self.R + current_r * cos_phi) + 1e-5
+        return cos_phi / den
+
+    def compute_geodesic_step(self, current_r):
+        """Solves Christoffel connection approximations to evolve positions."""
+        # Curvature dynamic force injection
+        self.v_phi += -0.005 * np.sin(self.phi) * (self.v_theta**2)  
+        self.v_theta += -0.01 * (current_r * np.sin(self.phi) / (self.R + current_r * np.cos(self.phi))) * self.v_theta * self.self.v_phi if hasattr(self, 'v_phi') else -0.01 * (current_r * np.sin(self.phi) / (self.R + current_r * np.cos(self.phi))) * self.v_theta * self.v_phi
+        
+        # Advance state
+        self.theta += self.v_theta
+        self.phi += self.v_phi
+
+    def map_to_cartesian(self, current_r):
+        """Transforms 2D angular coordinates into 3D physical coordinates."""
+        px = (self.R + current_r * np.cos(self.phi)) * np.cos(self.theta)
+        py = (self.R + current_r * np.cos(self.phi)) * np.sin(self.theta)
+        pz = current_r * np.sin(self.phi)
+        return px, py, pz
+
+
+class ChromaticVisualizer:
+    """
+    Handles rendering configurations, Einstein lensing amplification, 
+    and multi-dimensional color mapping.
+    """
+    def __init__(self, num_particles):
+        self.num_particles = num_particles
+        self.half = num_particles // 2
+
+    def compute_lensing_sizes(self, curvature, current_r):
+        """Simulates Einstein Ring magnification near high gravity/curvature fields."""
+        lensing_factor = np.clip(curvature, 0, None)
+        return 15 + 120 * (lensing_factor * current_r)**2
+
+    def generate_chromatic_profiles(self, frame, curvature):
+        """Computes the 4D Plasma and Hidden Dimension shift profiles."""
+        colors = np.zeros((self.num_particles, 4))
+        
+        # Dimension A: Plasma Light
+        colors[:self.half, 0] = 0.8 + 0.2 * np.sin(frame * 0.04 + curvature[:self.half])
+        colors[:self.half, 1] = 0.3 + 0.2 * np.cos(frame * 0.04 + curvature[:self.half])
+        colors[:self.half, 2] = 0.1
+        colors[:self.half, 3] = 0.80
+        
+        # Dimension B: Hidden Cryo Neon Light (Inverse Space)
+        colors[self.half:, 0] = 0.1
+        colors[self.half:, 1] = 0.2 + 0.3 * np.abs(curvature[self.half:])
+        colors[self.half:, 2] = 0.8 + 0.2 * np.cos(frame * 0.04 + curvature[self.half:])
+        colors[self.half:, 3] = 0.80
+        
+        # High Curvature Intersection (Quantum Glow Injection at the Eclipse)
+        for i in range(self.num_particles):
+            if curvature[i] > 0.5:
+                colors[i, 0:3] = np.clip(colors[i, 0:3] * 1.4, 0.0, 1.0)
+                colors[i, 3] = 1.0
+                
+        return colors
+
+
+# =============================================================================
+# Main Simulation Orchestrator
+# =============================================================================
+class CosmicSimulation:
+    def __init__(self):
+        # Initialize Canvas
+        self.fig = plt.figure(figsize=(12, 8), facecolor='black')
+        self.ax = self.fig.add_subplot(111, projection='3d')
+        self.setup_canvas()
+        
+        # Initialize Physics Components
+        self.manifold = SpacetimeManifold()
+        self.engine = RelativisticEngine(num_particles=90)
+        self.visualizer = ChromaticVisualizer(num_particles=90)
+        
+        # Graphic Scatter Object
+        self.scat = self.ax.scatter([], [], [], s=30, edgecolor='none')
+
+    def setup_canvas(self):
+        self.ax.set_facecolor('black')
+        self.ax.set_xlim([-3, 3])
+        self.ax.set_ylim([-3, 3])
+        self.ax.set_zlim([-2, 2])
+        self.ax.axis('off')
+        
+        plt.title("RELATIVISTIC COSMIC DYNAMO: GEODESIC SLIDING & GAUSSIAN CURVATURE\n"
+                  "Theoretical Framework by: Mohamed Talal Kadri", 
+                  color='#CFD8DC', fontsize=10, fontweight='bold', pad=20, loc='center')
+
+    def update_frame(self, frame):
+        self.ax.collections = [] # Clear old wireframes
+        
+        # 1. Spacetime Grid Evolution
+        current_r = self.manifold.get_dynamic_minor_radius(frame)
+        X, Y, Z = self.manifold.generate_mesh_grid(frame)
+        self.ax.plot_wireframe(X, Y, Z, color='#112233', alpha=0.1, linewidth=0.5)
+        
+        # 2. Relativistic Geodesic Computations
+        curvature = self.engine.calculate_gaussian_curvature(current_r)
+        self.engine.compute_geodesic_step(current_r)
+        px, py, pz = self.engine.map_to_cartesian(current_r)
+        
+        # 3. Aesthetics & Einstein Lensing Applied
+        sizes = self.visualizer.compute_lensing_sizes(curvature, current_r)
+        colors = self.visualizer.generate_chromatic_profiles(frame, curvature)
+        
+        # Update Scatter State
+        self.scat._offsets3d = (px, py, pz)
+        self.scat.set_sizes(sizes)
+        self.scat.set_color(colors)
+        
+        # Perspective Camera Spin
+        self.ax.view_init(elev=20 + 7 * np.sin(frame * 0.015), azim=frame * 0.3)
+        return self.scat,
+
+    def run(self):
+        ani = FuncAnimation(self.fig, self.update_frame, frames=360, interval=25, blit=False)
+        plt.show()
+
+
+if __name__ == "__main__":
+    # Launch Academic Simulation Pipeline
+    simulation = CosmicSimulation()
+    simulation.run()
